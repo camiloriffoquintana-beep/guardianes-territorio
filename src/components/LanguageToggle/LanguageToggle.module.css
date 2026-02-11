@@ -1,0 +1,31 @@
+﻿.wrapper {
+  position: fixed;
+  top: calc(16px + env(safe-area-inset-top));
+  right: calc(16px + env(safe-area-inset-right));
+  z-index: 1100;
+}
+
+.button {
+  border: none;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #5a5a5a;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .wrapper {
+    top: calc(12px + env(safe-area-inset-top));
+    right: calc(12px + env(safe-area-inset-right));
+  }
+
+  .button {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+}

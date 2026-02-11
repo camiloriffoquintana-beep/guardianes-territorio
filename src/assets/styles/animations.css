@@ -1,0 +1,208 @@
+/* Animaciones para marcadores del mapa */
+
+/* Pulso suave - para experiencias recientes con emoción conectado */
+@keyframes pulse-soft {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 10px rgba(76, 175, 80, 0);
+  }
+}
+
+/* Pulso cálido - para emoción agradecido */
+@keyframes pulse-warm {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 183, 77, 0.5);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 12px rgba(255, 183, 77, 0);
+  }
+}
+
+/* Pulso brillante - para emoción esperanzado */
+@keyframes pulse-bright {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(174, 213, 129, 0.5);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 15px rgba(174, 213, 129, 0);
+  }
+}
+
+/* Efecto fantasma - para recuerdos antiguos */
+@keyframes ghost-fade {
+  0%, 100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* Aparecer suave */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Aparecer desde abajo */
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Aparecer desde arriba */
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Escalar */
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Ripple effect para botones */
+@keyframes ripple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+/* Shimmer para loading */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* Clases de animación */
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out;
+}
+
+.animate-slide-down {
+  animation: slide-down 0.3s ease-out;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.2s ease-out;
+}
+
+/* Marker animations */
+.marker-pulse-soft {
+  animation: pulse-soft 3s ease-in-out infinite;
+}
+
+.marker-pulse-warm {
+  animation: pulse-warm 2.5s ease-in-out infinite;
+}
+
+.marker-pulse-bright {
+  animation: pulse-bright 2s ease-in-out infinite;
+}
+
+.marker-ghost {
+  animation: ghost-fade 4s ease-in-out infinite;
+}
+
+/* Loading skeleton */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-elevated) 25%,
+    var(--color-surface) 50%,
+    var(--color-surface-elevated) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-md);
+}
+
+/* Halo effects para marcadores */
+.halo-soft {
+  box-shadow: 0 0 12px 4px rgba(76, 175, 80, 0.4);
+}
+
+.halo-warm {
+  box-shadow: 0 0 15px 5px rgba(255, 183, 77, 0.5);
+}
+
+.halo-dim {
+  box-shadow: 0 0 8px 3px rgba(100, 181, 246, 0.3);
+}
+
+.halo-bright {
+  box-shadow: 0 0 18px 6px rgba(174, 213, 129, 0.5);
+}
+
+/* Transiciones */
+.transition-opacity {
+  transition: opacity var(--transition-normal);
+}
+
+.transition-transform {
+  transition: transform var(--transition-normal);
+}
+
+.transition-all {
+  transition: all var(--transition-normal);
+}
+
+/* Reducir movimiento para accesibilidad */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .marker-pulse-soft,
+  .marker-pulse-warm,
+  .marker-pulse-bright,
+  .marker-ghost {
+    animation: none;
+  }
+}

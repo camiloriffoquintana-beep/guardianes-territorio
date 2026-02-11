@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dev-dist/
+.env.local
+.env
+*.docx
+*.rdf
+*.csv
+tmp_*
+BRIEF_CODEX.md
+CONTEXTO_APP.md
+docs/ref/
+.pytest_cache/
+__pycache__/

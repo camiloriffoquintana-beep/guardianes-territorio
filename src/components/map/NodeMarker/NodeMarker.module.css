@@ -1,0 +1,39 @@
+.nodeMarker {
+  pointer-events: auto;
+  overflow: visible;
+}
+
+.interactive {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.isPulsing svg {
+  animation: nodePulse 0.9s ease-in-out 1;
+  transform-origin: center;
+}
+
+.nodeMarker svg {
+  overflow: visible;
+}
+
+@keyframes nodePulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0.92;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isPulsing svg {
+    animation: none;
+  }
+}

@@ -1,0 +1,48 @@
+.wavyBase {
+  transition: stroke-opacity 0.3s ease;
+}
+
+.wavyGlow {
+  filter: blur(1.2px);
+}
+
+.wavySoft {
+  filter: blur(0.7px);
+}
+
+.wavyCore {
+  stroke-dasharray: 6 12;
+  animation: flowPath 12s linear infinite;
+  filter: blur(0.25px);
+}
+
+.ghost {
+  stroke-dasharray: 3 14;
+  animation: flowPathSlow 16s linear infinite;
+}
+
+@keyframes flowPath {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes flowPathSlow {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -48;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wavyCore,
+  .ghost {
+    animation: none;
+    stroke-dasharray: 6 12;
+  }
+}

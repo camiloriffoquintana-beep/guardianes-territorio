@@ -1,0 +1,224 @@
+/* Contenedor del marcador */
+.markerContainer {
+  background: transparent !important;
+  border: none !important;
+}
+
+.glyphContainer {
+  background: transparent !important;
+  border: none !important;
+}
+
+.glyph {
+  width: 10px;
+  height: 10px;
+  background-color: var(--glyph-color, #5C7A4A);
+  opacity: var(--glyph-opacity, 1);
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  transform: rotate(45deg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.markerWrapper {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Halo que "respira" */
+.markerHalo {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  animation: breathe 4s ease-in-out infinite;
+}
+
+.breathing .markerHalo {
+  animation: breathe 4s ease-in-out infinite;
+}
+
+/* Núcleo del marcador */
+.markerCore {
+  position: relative;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.15),
+    0 0 20px rgba(255, 255, 255, 0.3);
+  z-index: 2;
+  transition: transform 0.3s ease;
+}
+
+.markerWrapper:hover .markerCore {
+  transform: scale(1.15);
+}
+
+/* Anillo fantasma para memorias antiguas */
+.ghostRing {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.5);
+  animation: ghostPulse 3s ease-in-out infinite;
+}
+
+/* Animación de respiración */
+@keyframes breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.3;
+  }
+}
+
+/* Animación para fantasmas */
+@keyframes ghostPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.1;
+  }
+}
+
+/* Estilos del popup - estilo álbum/diario */
+.popup :global(.leaflet-popup-content-wrapper) {
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  border: none;
+  overflow: hidden;
+}
+
+.popup :global(.leaflet-popup-tip) {
+  box-shadow: none;
+}
+
+.popupContent {
+  padding: 0;
+  min-width: 240px;
+  max-width: 300px;
+  font-family: var(--font-sans);
+}
+
+.popupHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.categoryTag {
+  padding: 4px 12px;
+  border-radius: 20px;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.emotionTag {
+  font-size: 13px;
+  color: #6b6b6b;
+  font-style: italic;
+}
+
+.validationTag {
+  margin-left: auto;
+  font-size: 11px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.validation_new {
+  background-color: rgba(144, 156, 173, 0.14);
+  color: #4f5969;
+  border-color: rgba(144, 156, 173, 0.35);
+}
+
+.validation_reviewed {
+  background-color: rgba(210, 155, 78, 0.16);
+  color: #8f5f1e;
+  border-color: rgba(210, 155, 78, 0.38);
+}
+
+.validation_validated {
+  background-color: rgba(92, 122, 74, 0.16);
+  color: #3f5f2e;
+  border-color: rgba(92, 122, 74, 0.38);
+}
+
+.description {
+  padding: 16px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #2c2c2c;
+  font-family: var(--font-serif, Georgia, serif);
+}
+
+.comparison {
+  margin: 0 16px 16px;
+  padding: 12px 16px;
+  background-color: #faf8f5;
+  border-left: 3px solid #d4a574;
+  border-radius: 0 8px 8px 0;
+  font-size: 14px;
+  font-style: italic;
+  color: #5a5a5a;
+  line-height: 1.5;
+}
+
+.comparisonLabel {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: #9a9a9a;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+  font-style: normal;
+}
+
+.locationName {
+  padding: 0 16px;
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #6b6b6b;
+}
+
+.popupFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #fafafa;
+  border-top: 1px solid #f0f0f0;
+}
+
+.temporality {
+  font-size: 12px;
+  color: #9a9a9a;
+}
+
+.date {
+  font-size: 11px;
+  color: #b0b0b0;
+}
+
+/* Hover y estados */
+.popupContent:hover .description {
+  color: #1a1a1a;
+}

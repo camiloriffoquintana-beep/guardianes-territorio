@@ -1,0 +1,327 @@
+/* Estilos para el mapa Leaflet */
+
+/* Contenedor del mapa */
+.map-container {
+  width: 100%;
+  height: 100%;
+  min-height: 400px;
+  position: relative;
+  background-color: #E8E8E8;
+}
+
+.map-container.fullscreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-modal);
+}
+
+/* Leaflet overrides */
+.leaflet-container {
+  font-family: var(--font-family);
+  background-color: #E8E8E8;
+}
+
+.leaflet-control-container .leaflet-top,
+.leaflet-control-container .leaflet-bottom {
+  z-index: var(--z-dropdown);
+}
+
+/* Marcadores personalizados */
+.experience-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid white;
+  cursor: pointer;
+  transition: transform var(--transition-fast);
+}
+
+.experience-marker:hover {
+  transform: scale(1.15);
+}
+
+.experience-marker-icon {
+  width: 20px;
+  height: 20px;
+  color: white;
+}
+
+/* Marcador con categoría */
+.marker-encuentro { background-color: var(--color-encuentro); }
+.marker-cambio { background-color: var(--color-cambio); }
+.marker-cuidado { background-color: var(--color-cuidado); }
+.marker-amenaza { background-color: var(--color-amenaza); }
+.marker-conexion { background-color: var(--color-conexion); }
+.marker-recuerdo { background-color: var(--color-recuerdo); }
+
+/* Marcador fantasma (recuerdos antiguos) */
+.experience-marker.ghost {
+  opacity: 0.4;
+  border-style: dashed;
+}
+
+/* Popup personalizado */
+.leaflet-popup-content-wrapper {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 0;
+  overflow: hidden;
+}
+
+.leaflet-popup-content {
+  margin: 0;
+  min-width: 200px;
+  max-width: 280px;
+}
+
+.experience-popup {
+  padding: var(--spacing-md);
+}
+
+.experience-popup-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+}
+
+.experience-popup-category {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: white;
+}
+
+.experience-popup-emotion {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.experience-popup-description {
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  margin-bottom: var(--spacing-sm);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.experience-popup-image {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-sm);
+}
+
+.experience-popup-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* Cluster de marcadores */
+.marker-cluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: white;
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  border: 3px solid white;
+  box-shadow: var(--shadow-md);
+}
+
+.marker-cluster-small {
+  width: 40px;
+  height: 40px;
+}
+
+.marker-cluster-medium {
+  width: 50px;
+  height: 50px;
+  font-size: var(--font-size-md);
+}
+
+.marker-cluster-large {
+  width: 60px;
+  height: 60px;
+  font-size: var(--font-size-lg);
+}
+
+/* Selector de área */
+.area-selector {
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-dasharray: 8, 4;
+  fill: rgba(45, 80, 22, 0.1);
+}
+
+.area-selector-handle {
+  width: 12px;
+  height: 12px;
+  background-color: var(--color-primary);
+  border: 2px solid white;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* Leyenda del mapa */
+.map-legend {
+  position: absolute;
+  bottom: var(--spacing-lg);
+  right: var(--spacing-md);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--spacing-md);
+  z-index: var(--z-dropdown);
+  max-width: 200px;
+}
+
+.map-legend-title {
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  margin-bottom: var(--spacing-sm);
+}
+
+.map-legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) 0;
+  font-size: var(--font-size-xs);
+}
+
+.map-legend-color {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Slider temporal */
+.temporal-slider {
+  position: absolute;
+  bottom: var(--spacing-lg);
+  left: var(--spacing-md);
+  right: var(--spacing-md);
+  max-width: 400px;
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--spacing-md);
+  z-index: var(--z-dropdown);
+}
+
+.temporal-slider-label {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  margin-bottom: var(--spacing-sm);
+}
+
+.temporal-slider-range {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  text-align: center;
+  margin-top: var(--spacing-sm);
+}
+
+/* Controles del mapa */
+.map-controls {
+  position: absolute;
+  top: var(--spacing-md);
+  right: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  z-index: var(--z-dropdown);
+}
+
+.map-control-button {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text-primary);
+  transition: all var(--transition-fast);
+}
+
+.map-control-button:hover {
+  background-color: var(--color-surface-elevated);
+}
+
+.map-control-button.active {
+  background-color: var(--color-primary);
+  color: white;
+}
+
+/* FAB para agregar experiencia */
+.map-fab {
+  position: absolute;
+  bottom: calc(var(--spacing-lg) + 80px);
+  right: var(--spacing-md);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-lg);
+  z-index: var(--z-dropdown);
+  transition: transform var(--transition-fast);
+}
+
+.map-fab:hover {
+  transform: scale(1.1);
+}
+
+.map-fab-icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .map-legend {
+    bottom: auto;
+    top: var(--spacing-md);
+    right: var(--spacing-md);
+    max-width: 160px;
+  }
+
+  .temporal-slider {
+    left: var(--spacing-sm);
+    right: var(--spacing-sm);
+    max-width: none;
+  }
+
+  .experience-popup {
+    padding: var(--spacing-sm);
+  }
+
+  .leaflet-popup-content {
+    min-width: 180px;
+    max-width: 240px;
+  }
+}

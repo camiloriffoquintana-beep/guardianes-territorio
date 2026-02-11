@@ -1,0 +1,107 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.mapWrapper {
+  flex: 1;
+  position: relative;
+  background-color: #E8E8E8;
+}
+
+.loadingState {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.loadingState p {
+  margin-top: var(--spacing-md);
+}
+
+.mapPlaceholder {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  background-color: var(--color-surface);
+  padding: var(--spacing-xl);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.mapPlaceholder p {
+  margin: 0;
+}
+
+.hint {
+  color: var(--color-primary);
+  font-weight: 500;
+  margin-top: var(--spacing-sm) !important;
+}
+
+.note {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  margin-top: var(--spacing-md) !important;
+}
+
+.fab {
+  position: absolute;
+  bottom: var(--spacing-xl);
+  right: var(--spacing-md);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-lg);
+  transition: transform var(--transition-fast);
+  z-index: var(--z-dropdown);
+}
+
+.fab:hover {
+  transform: scale(1.1);
+  text-decoration: none;
+}
+
+.fabIcon {
+  width: 24px;
+  height: 24px;
+}
+
+.backButton {
+  position: absolute;
+  top: var(--spacing-md);
+  left: var(--spacing-md);
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-md);
+  z-index: var(--z-dropdown);
+}
+
+.backButton:hover {
+  background-color: var(--color-surface-elevated);
+  text-decoration: none;
+}
+
+@supports (padding: env(safe-area-inset-bottom)) {
+  .fab {
+    bottom: calc(var(--spacing-xl) + env(safe-area-inset-bottom));
+  }
+}
