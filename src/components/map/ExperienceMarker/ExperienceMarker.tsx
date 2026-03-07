@@ -1,11 +1,11 @@
-﻿import { Marker, Popup } from 'react-leaflet'
+import { Marker, Popup } from 'react-leaflet'
 import type { LocalExperienceRecord } from '../../../services/offline/db'
 import { CATEGORIES } from '../../../types/category'
 import { EMOTIONS } from '../../../types/emotion'
 import { TEMPORALITIES } from '../../../types/temporality'
-import { createNodeIcon } from '../NodeMarker'
+import { createNodeIcon } from '../NodeMarker/createNodeIcon'
 import nodeMarkerStyles from '../NodeMarker/NodeMarker.module.css'
-import { useLanguage } from '../../../context/LanguageContext'
+import { useLanguage } from '../../../hooks/useLanguage'
 import styles from './ExperienceMarker.module.css'
 
 interface ExperienceMarkerProps {
@@ -23,6 +23,7 @@ export default function ExperienceMarker({ experience, onClick, zoom, isPulsing 
   const validationLabels = language === 'es'
     ? { new: 'Nuevo', reviewed: 'Revisado', validated: 'Validado' }
     : { new: 'New', reviewed: 'Reviewed', validated: 'Validated' }
+  const researcherLabel = language === 'es' ? 'Investigación' : 'Research'
   const validationStatus = experience.validationStatus ?? 'new'
   const color = category?.color || '#666666'
   const isGhost = experience.temporalityType === 'pasado_lejano' || experience.temporalityType === 'comparacion'
@@ -58,11 +59,14 @@ export default function ExperienceMarker({ experience, onClick, zoom, isPulsing 
               className={styles.categoryTag}
               style={{ backgroundColor: color }}
             >
-              {language === 'es' ? category?.label : category?.labelEn}
+              {language === 'es' ? category?.colloquialLabel : category?.colloquialLabelEn}
             </span>
             <span className={styles.emotionTag}>
               {language === 'es' ? emotion?.label : emotion?.labelEn}
             </span>
+            {(experience.recordType ?? 'community') === 'researcher' && (
+              <span className={styles.researcherTag}>{researcherLabel}</span>
+            )}
             <span className={`${styles.validationTag} ${styles[`validation_${validationStatus}`]}`}>
               {validationLabels[validationStatus]}
             </span>
@@ -70,7 +74,7 @@ export default function ExperienceMarker({ experience, onClick, zoom, isPulsing 
 
           {/* Descripción */}
           <p className={styles.description}>
-            {experience.description}
+            {experience.description || experience.narrativeObservation || experience.narrativeImportance || '—'}
           </p>
 
           {/* Texto de comparación si existe */}

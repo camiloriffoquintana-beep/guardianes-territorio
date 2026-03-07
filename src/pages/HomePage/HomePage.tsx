@@ -1,8 +1,8 @@
-﻿import { Link } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useEffect, useMemo, useState } from 'react'
-import { useAuth } from '../../context/AuthContext'
-import { useOnline } from '../../context/OnlineContext'
-import { useLanguage } from '../../context/LanguageContext'
+import { useAuth } from '../../hooks/useAuth'
+import { useOnline } from '../../hooks/useOnline'
+import { useLanguage } from '../../hooks/useLanguage'
 import LanguageToggle from '../../components/LanguageToggle/LanguageToggle'
 import { AppIcon, landingIconMap } from '../../ui/icons'
 import { CLIMATE_COLORS, climateFromLatLng, readableTextColor, type ClimateZone } from '../../utils/climate'
@@ -31,7 +31,9 @@ export default function HomePage() {
       offline: 'Sin conexión — tus registros se guardarán localmente',
       subtitle: 'Registra tus experiencias con la naturaleza y ayuda a proteger tu territorio',
       map: 'Ver el mapa',
+      explore: 'Explorar relatos',
       add: 'Registrar experiencia',
+      facilitator: 'Modo facilitación',
       features: [
         {
           title: 'Mapa colectivo',
@@ -62,7 +64,9 @@ export default function HomePage() {
       offline: 'Offline — your records will be saved locally',
       subtitle: 'Record your experiences with nature and help protect your territory',
       map: 'View map',
+      explore: 'Explore stories',
       add: 'Add experience',
+      facilitator: 'Facilitator mode',
       features: [
         {
           title: 'Community map',
@@ -117,9 +121,19 @@ export default function HomePage() {
             {labels.map}
           </Link>
 
+          <Link to="/explore" className={`btn btn-secondary ${styles.secondaryAction}`}>
+            {labels.explore}
+          </Link>
+
           <Link to="/new-experience" className={`btn btn-secondary ${styles.secondaryAction}`}>
             {labels.add}
           </Link>
+
+          {isAuthenticated && (
+            <Link to="/facilitator" className={`btn btn-ghost ${styles.secondaryAction}`}>
+              {labels.facilitator}
+            </Link>
+          )}
         </div>
 
         <section className={styles.features}>

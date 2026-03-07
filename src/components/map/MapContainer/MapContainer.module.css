@@ -229,11 +229,15 @@
 }
 
 .desktopOnly {
+  display: none;
+}
+
+.desktopOnlyOpen {
   display: block;
 }
 
 .mobileInsightsToggle {
-  display: none;
+  display: block;
   border: none;
   padding: 10px 12px;
   border-radius: 12px;
@@ -271,6 +275,16 @@
 .counterLabel {
   font-size: 13px;
   color: #9a9a9a;
+}
+
+.activityChip {
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(92, 122, 74, 0.12);
+  color: #3f5f2e;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
 }
 
 .validationFilterCard {
@@ -501,18 +515,20 @@
     padding: 10px 14px;
   }
 
+  .activityChip {
+    font-size: 11px;
+    padding: 8px 12px;
+  }
+
   .topRightControls {
     top: calc(16px + env(safe-area-inset-top));
     right: calc(16px + env(safe-area-inset-right));
     align-items: flex-end;
   }
 
-  .desktopOnly {
+  .desktopOnly,
+  .desktopOnlyOpen {
     display: none;
-  }
-
-  .mobileInsightsToggle {
-    display: block;
   }
 
   .mobileInsightsPanel {

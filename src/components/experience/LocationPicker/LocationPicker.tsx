@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react'
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet'
 import L from 'leaflet'
+import { useLanguage } from '../../../hooks/useLanguage'
 import styles from './LocationPicker.module.css'
 
 // Fix for default marker icon in Leaflet with Vite
@@ -85,6 +86,8 @@ export default function LocationPicker({
   onLocationNameChange,
   locationName = ''
 }: LocationPickerProps) {
+  const { language } = useLanguage()
+  const es = language === 'es'
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<SearchResult[]>([])
   const [isSearching, setIsSearching] = useState(false)
@@ -106,7 +109,7 @@ export default function LocationPicker({
         `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery)}&limit=5`,
         {
           headers: {
-            'Accept-Language': 'es',
+            'Accept-Language': language,
           },
         }
       )
@@ -118,7 +121,7 @@ export default function LocationPicker({
     } finally {
       setIsSearching(false)
     }
-  }, [searchQuery])
+  }, [language, searchQuery])
 
   const handleSelectResult = (result: SearchResult) => {
     const lat = parseFloat(result.lat)
@@ -155,7 +158,7 @@ export default function LocationPicker({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Buscar dirección o lugar..."
+            placeholder={es ? 'Buscar dirección o lugar...' : 'Search address or place...'}
             className={styles.searchInput}
           />
           <button
@@ -186,7 +189,7 @@ export default function LocationPicker({
 
         {showResults && searchResults.length === 0 && !isSearching && searchQuery && (
           <div className={styles.noResults}>
-            No se encontraron resultados
+            {es ? 'No se encontraron resultados' : 'No results found'}
           </div>
         )}
       </div>
@@ -214,13 +217,13 @@ export default function LocationPicker({
           )}
         </MapContainer>
         <p className={styles.mapHint}>
-          Toca el mapa o arrastra el marcador para ajustar la ubicación
+          {es ? 'Toca el mapa o arrastra el marcador para ajustar la ubicación' : 'Tap the map or drag the marker to adjust the location'}
         </p>
       </div>
 
       {latitude !== null && longitude !== null && (
         <div className={styles.coordinates}>
-          <span className={styles.coordLabel}>Coordenadas:</span>
+          <span className={styles.coordLabel}>{es ? 'Coordenadas:' : 'Coordinates:'}</span>
           <span className={styles.coordValue}>
             {latitude.toFixed(5)}, {longitude.toFixed(5)}
           </span>
@@ -229,13 +232,13 @@ export default function LocationPicker({
 
       <div className={styles.nameInput}>
         <label className={styles.nameLabel}>
-          Nombre del lugar (opcional)
+          {es ? 'Nombre del lugar (opcional)' : 'Place name (optional)'}
         </label>
         <input
           type="text"
           value={localName}
           onChange={(e) => handleNameChange(e.target.value)}
-          placeholder="Ej: Humedal Rocuant, Playa Los Molles..."
+          placeholder={es ? 'Ej: Humedal Rocuant, Playa Los Molles...' : 'E.g.: Rocuant Wetland, Los Molles Beach...'}
           className={styles.nameField}
         />
       </div>

@@ -3,13 +3,14 @@ import { v4 as uuidv4 } from 'uuid'
 import { db, type LocalExperienceRecord } from '../services/offline/db'
 import { addToSyncQueue } from '../services/offline/syncQueue'
 import { fetchExperiences, fetchExperiencesInBounds } from '../services/supabase/experiences'
-import type { Experience, ExperienceInput, ExperienceFilters, LocalExperience } from '../types/experience'
+import type { Experience, ExperienceInput, ExperienceFilters, LocalExperience, SourceType } from '../types/experience'
+import { notifySavedLocal } from '../store/notificationActions'
 
 export interface UseExperiencesReturn {
   experiences: LocalExperience[]
   isLoading: boolean
   error: string | null
-  createExperience: (input: ExperienceInput, userId: string) => Promise<string>
+  createExperience: (input: ExperienceInput, userId: string | null, apodo?: string, sourceType?: SourceType, deviceHash?: string) => Promise<string>
   loadExperiences: (filters?: ExperienceFilters) => Promise<void>
   loadExperiencesInBounds: (north: number, south: number, east: number, west: number) => Promise<void>
   getExperienceById: (localId: string) => Promise<LocalExperience | null>
@@ -24,7 +25,10 @@ export function useExperiences(): UseExperiencesReturn {
 
   const createExperience = useCallback(async (
     input: ExperienceInput,
-    userId: string
+    userId: string | null,
+    apodo?: string,
+    sourceType?: SourceType,
+    deviceHash?: string
   ): Promise<string> => {
     const localId = uuidv4()
     const now = new Date().toISOString()
@@ -32,12 +36,17 @@ export function useExperiences(): UseExperiencesReturn {
     const record: LocalExperienceRecord = {
       localId,
       userId,
+      sessionId: input.sessionId,
+      apodo,
+      sourceType: sourceType ?? (userId ? 'registered' : 'anonymous'),
+      deviceHash,
       description: input.description,
       category: input.category,
       emotion: input.emotion,
       captureMode: input.captureMode ?? 'point',
       walkId: input.walkId,
       walkStep: input.walkStep,
+      recordType: input.recordType ?? 'community',
       narrativeObservation: input.narrativeObservation,
       narrativeImportance: input.narrativeImportance,
       validationStatus: input.validationStatus ?? 'new',
@@ -66,6 +75,9 @@ export function useExperiences(): UseExperiencesReturn {
     }
 
     await addToSyncQueue('CREATE', 'experiences', localId, record as unknown as Record<string, unknown>)
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      notifySavedLocal(localId)
+    }
 
     const localExperience: LocalExperience = {
       ...mapRecordToExperience(record),
@@ -193,12 +205,16 @@ function mapRecordToExperience(record: LocalExperienceRecord): Experience {
   return {
     id: record.serverId || record.localId,
     userId: record.userId,
+    sessionId: record.sessionId,
+    apodo: record.apodo,
+    sourceType: record.sourceType,
     description: record.description,
     category: record.category,
     emotion: record.emotion,
     captureMode: record.captureMode,
     walkId: record.walkId,
     walkStep: record.walkStep,
+    recordType: record.recordType,
     narrativeObservation: record.narrativeObservation,
     narrativeImportance: record.narrativeImportance,
     validationStatus: record.validationStatus,

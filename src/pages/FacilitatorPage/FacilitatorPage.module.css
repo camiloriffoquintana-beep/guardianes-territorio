@@ -1,0 +1,147 @@
+.header {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: var(--spacing-xl) var(--spacing-lg) var(--spacing-md);
+}
+
+.backLink {
+  color: var(--color-text-secondary);
+}
+
+.subtitle {
+  margin: var(--spacing-sm) 0 0;
+  color: var(--color-text-secondary);
+  max-width: 58ch;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-lg) var(--spacing-2xl);
+  display: grid;
+  gap: var(--spacing-lg);
+}
+
+.guard {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xl);
+}
+
+.offline,
+.error {
+  margin: 0;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+}
+
+.offline {
+  background: rgba(217, 119, 6, 0.12);
+  color: #9a670a;
+}
+
+.error {
+  background: rgba(220, 38, 38, 0.1);
+  color: #b91c1c;
+}
+
+.panel {
+  display: grid;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  border-radius: 24px;
+  border: 1px solid rgba(92, 122, 74, 0.12);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(247, 242, 232, 0.9));
+}
+
+.form {
+  display: grid;
+  gap: var(--spacing-sm);
+}
+
+.form input {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(92, 122, 74, 0.16);
+}
+
+.activeCard,
+.sessionCard {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.activeCard p,
+.sessionCard p {
+  margin: 4px 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.refreshBtn {
+  border: none;
+  background: transparent;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.sessionList {
+  display: grid;
+  gap: var(--spacing-md);
+}
+
+.cardActions {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.status {
+  display: inline-flex;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: rgba(148, 163, 184, 0.16);
+  color: #475569;
+}
+
+.status[data-active='true'] {
+  background: rgba(34, 197, 94, 0.14);
+  color: #166534;
+}
+
+@media (max-width: 640px) {
+  .activeCard,
+  .sessionCard,
+  .sectionHeader {
+    flex-direction: column;
+  }
+
+  .cardActions {
+    width: 100%;
+    justify-content: stretch;
+  }
+}

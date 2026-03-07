@@ -65,6 +65,32 @@ npm run build
 
 Requires a Supabase project with Auth, Storage, and the Edge Function in `supabase/functions/synthesize/` deployed. The Anthropic API key is configured server-side in Supabase Edge Functions — never exposed to the client.
 
+## Supabase bootstrap
+
+1. Create a new Supabase project.
+2. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+3. Apply migrations in order from `supabase/migrations/00001` to `00011`.
+4. Migration `00011` creates/updates the public storage bucket `experience-photos` and storage policies.
+5. Deploy `supabase/functions/synthesize/` only if you want to validate AI synthesis in this cycle.
+6. Configure `ANTHROPIC_API_KEY` in Supabase Edge Function secrets before invoking `synthesize`.
+
+The app assumes an empty Supabase project can be bootstrapped from migrations only, without extra manual SQL setup.
+
+## Public documentation
+
+This repository uses `docs-public/` for curated, publishable documentation.
+
+Working notes, internal review materials, and uncurated process documents stay in the local `docs/` folder and are not intended for the first public push.
+
+## Manual smoke checklist
+
+- `npm run lint`
+- `npm run build`
+- First launch: choose "solo ver mapa" and verify `/new-experience` redirects back to the map.
+- Anonymous flow: set an `apodo`, save offline, reconnect, and confirm the record syncs with `apodo`, `source_type`, and `device_hash`.
+- Authenticated flow: save a record with photo, sync it, then edit/sync again without losing H1 fields.
+- Sync status: verify `offline`, `pending`, `syncing`, `error`, and `synced` states are understandable and actionable.
+
 ## License
 
 MIT

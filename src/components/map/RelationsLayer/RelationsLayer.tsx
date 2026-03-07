@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Polyline, useMap, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
 import type { LocalExperienceRecord } from '../../../services/offline/db'
@@ -61,7 +61,7 @@ function buildEdgesByAuthor(nodes: LocalExperienceRecord[], map: L.Map) {
     else groups.set(key, [node])
   })
 
-  groups.forEach((items) => {
+  groups.forEach((items, authorKey) => {
     if (edges.length >= maxEdgesTotal) return
     if (items.length < 2) return
     const sorted = [...items].sort((a, b) => a.createdAt.localeCompare(b.createdAt))
@@ -71,7 +71,12 @@ function buildEdgesByAuthor(nodes: LocalExperienceRecord[], map: L.Map) {
       const b = sorted[i]
       edges.push({
         id: `${a.localId}-${b.localId}`,
-        path: buildCurvedPath(map, L.latLng(a.latitude, a.longitude), L.latLng(b.latitude, b.longitude), hashString(a.userId))
+        path: buildCurvedPath(
+          map,
+          L.latLng(a.latitude, a.longitude),
+          L.latLng(b.latitude, b.longitude),
+          hashString(a.userId ?? authorKey)
+        )
       })
       count += 1
     }
@@ -116,7 +121,6 @@ function buildEdgesByCategory(nodes: LocalExperienceRecord[], map: L.Map) {
 
 export default function RelationsLayer({ experiences, zoom, enabled = false }: RelationsLayerProps) {
   const map = useMap()
-  const [edges, setEdges] = useState<EdgePath[]>([])
   const [viewportVersion, setViewportVersion] = useState(0)
   // Usamos renderer canvas para mantener el costo bajo.
   const canvasRenderer = useMemo(() => L.canvas({ padding: 0.5 }), [])
@@ -127,21 +131,17 @@ export default function RelationsLayer({ experiences, zoom, enabled = false }: R
     moveend: () => setViewportVersion((prev) => prev + 1)
   })
 
-  useEffect(() => {
-    if (!enabled) {
-      setEdges([])
-      return
-    }
-
+  const edges = useMemo(() => {
+    void zoom
+    void viewportVersion
+    if (!enabled) return []
     const bounds = map.getBounds().pad(RELATIONS_VISUAL.viewportPadding)
     const visible = experiences.filter((exp) => bounds.contains([exp.latitude, exp.longitude]))
     const hasAuthor = visible.some((exp) => exp.userId)
 
-    const nextEdges = hasAuthor
+    return hasAuthor
       ? buildEdgesByAuthor(visible, map)
       : buildEdgesByCategory(visible, map)
-
-    setEdges(nextEdges)
   }, [enabled, experiences, map, zoom, viewportVersion])
 
   if (!enabled || edges.length === 0) return null

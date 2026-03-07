@@ -105,6 +105,30 @@
   min-height: 110px;
 }
 
+.importanceDetails {
+  margin-top: var(--spacing-sm);
+}
+
+.importanceDetails summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.importanceDetails summary::marker,
+.importanceDetails summary::-webkit-details-marker {
+  display: none;
+}
+
+.importanceDetails summary::before {
+  content: '▸ ';
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.importanceDetails[open] summary::before {
+  content: '▾ ';
+}
+
 .captureModeGroup {
   display: flex;
   gap: var(--spacing-sm);
@@ -458,4 +482,230 @@
     padding: var(--spacing-sm) var(--spacing-md);
     font-size: var(--font-size-xs);
   }
+
+  .sessionBanner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .walkJoinRow {
+    flex-direction: column;
+  }
+}
+
+/* H2.1 Entry picker */
+.entryPicker {
+  background: rgba(76, 175, 125, 0.07);
+  border: 1px solid rgba(76, 175, 125, 0.2);
+  border-radius: 0.85rem;
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.entryQuestion {
+  font-size: 0.88rem;
+  color: var(--color-text-secondary, #888);
+  margin: 0 0 0.6rem;
+}
+
+.entryButtons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.entryBtn {
+  flex: 1;
+  min-width: 90px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 0.6rem;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.82rem;
+  color: var(--color-text, #e0e0e0);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.entryBtn:hover {
+  background: rgba(76, 175, 125, 0.15);
+  border-color: var(--color-primary, #4caf7d);
+}
+
+.entryBtnActive {
+  background: rgba(76, 175, 125, 0.18);
+  border-color: var(--color-primary, #4caf7d);
+}
+
+.entrySectionActive {
+  border-color: rgba(76, 175, 125, 0.35);
+  box-shadow: 0 0 0 1px rgba(76, 175, 125, 0.12);
+}
+
+.sessionBanner {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  align-items: center;
+  padding: 0.9rem 1rem;
+  border-radius: 0.85rem;
+  background: rgba(92, 122, 74, 0.1);
+  border: 1px solid rgba(92, 122, 74, 0.2);
+  margin-bottom: 0.5rem;
+}
+
+.sessionBanner p {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+}
+
+.sessionCode {
+  border-radius: 999px;
+  padding: 0.35rem 0.65rem;
+  background: rgba(255, 255, 255, 0.75);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.walkPanel {
+  display: grid;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-lg);
+  background: rgba(92, 122, 74, 0.08);
+}
+
+.walkHint {
+  margin: 4px 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.walkCodeBox {
+  display: grid;
+  gap: 4px;
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.68);
+}
+
+.walkCodeBox span {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.walkCodeBox code {
+  font-size: 0.82rem;
+  word-break: break-all;
+}
+
+.walkJoinRow {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.walkInput {
+  flex: 1;
+  min-width: 180px;
+}
+
+.categoryExplanation {
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid rgba(92, 122, 74, 0.14);
+}
+
+.categoryExplanation p {
+  margin: 6px 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+/* H2.9 Record type */
+.recordTypeGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.recordTypeBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.2s, border-color 0.2s;
+  width: 100%;
+}
+
+.recordTypeBtn.selected {
+  background: rgba(76, 175, 125, 0.12);
+  border-color: var(--color-primary, #4caf7d);
+}
+
+.recordTypeLabel {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text, #e0e0e0);
+}
+
+.recordTypeDesc {
+  font-size: 0.78rem;
+  color: var(--color-text-secondary, #888);
+}
+
+/* Apodo field for anonymous users */
+.apodoField {
+  margin-top: var(--spacing-md);
+  border-top: 1px solid var(--color-border-light);
+  padding-top: var(--spacing-md);
+}
+
+.apodoLabel {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: var(--spacing-xs);
+}
+
+.apodoHint {
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+  margin: 0 0 var(--spacing-sm) 0;
+}
+
+.apodoInputRow {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: center;
+}
+
+.apodoInput {
+  flex: 1;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elevated);
+  color: var(--color-text);
+  font-size: 0.9rem;
+}
+
+.apodoConfirmed {
+  margin-top: var(--spacing-sm);
+  font-size: 0.82rem;
+  color: var(--color-primary);
+  font-weight: 500;
 }

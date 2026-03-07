@@ -1,1 +1,2 @@
-export { default, createNodeIcon } from './NodeMarker'
+export { default } from './NodeMarker'
+export { createNodeIcon } from './createNodeIcon'

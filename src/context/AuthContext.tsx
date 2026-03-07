@@ -1,26 +1,18 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import type { User, Session } from '@supabase/supabase-js'
+import { useEffect, useState, type ReactNode } from 'react'
+import type { Session, User } from '@supabase/supabase-js'
 import { supabase } from '../services/supabase/client'
 import { signIn, signUp, signOut, sendMagicLink } from '../services/supabase/auth'
-
-interface AuthContextType {
-  user: User | null
-  session: Session | null
-  isLoading: boolean
-  isAuthenticated: boolean
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>
-  signUp: (email: string, password: string, username?: string) => Promise<{ error: Error | null }>
-  signOut: () => Promise<{ error: Error | null }>
-  sendMagicLink: (email: string) => Promise<{ error: Error | null }>
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined)
+import { db } from '../services/offline/db'
+import { AuthContext } from './auth-context'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [session, setSession] = useState<Session | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [apodo, setApodoState] = useState<string | null>(null)
+  const [isIdentityLoading, setIsIdentityLoading] = useState(true)
 
+  // Load Supabase session
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session)
@@ -37,6 +29,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     return () => subscription.unsubscribe()
   }, [])
+
+  // Load apodo from Dexie settings
+  useEffect(() => {
+    db.settings.get('apodo').then((record) => {
+      setApodoState(record?.value ?? null)
+      setIsIdentityLoading(false)
+    }).catch(() => {
+      setIsIdentityLoading(false)
+    })
+  }, [])
+
+  const handleSetApodo = async (name: string) => {
+    await db.settings.put({ key: 'apodo', value: name })
+    setApodoState(name)
+  }
 
   const handleSignIn = async (email: string, password: string) => {
     const { user: signedInUser, error } = await signIn(email, password)
@@ -67,13 +74,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return sendMagicLink(email)
   }
 
+  const isAuthenticated = !!user
+  const isAnonymous = !isAuthenticated && apodo !== null
+
   return (
     <AuthContext.Provider
       value={{
         user,
         session,
         isLoading,
-        isAuthenticated: !!user,
+        isAuthenticated,
+        apodo,
+        setApodo: handleSetApodo,
+        isAnonymous,
+        isIdentityLoading,
         signIn: handleSignIn,
         signUp: handleSignUp,
         signOut: handleSignOut,
@@ -83,12 +97,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
     </AuthContext.Provider>
   )
-}
-
-export function useAuth(): AuthContextType {
-  const context = useContext(AuthContext)
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider')
-  }
-  return context
 }

@@ -100,6 +100,31 @@
   text-decoration: none;
 }
 
+.synthesisButton {
+  position: absolute;
+  bottom: calc(var(--spacing-xl) + 66px);
+  right: var(--spacing-md);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  border: none;
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  z-index: var(--z-dropdown);
+  transition: transform var(--transition-fast), background-color var(--transition-fast);
+}
+
+.synthesisButton:hover {
+  transform: scale(1.1);
+  background-color: var(--color-surface-elevated);
+}
+
 @supports (padding: env(safe-area-inset-bottom)) {
   .fab {
     bottom: calc(var(--spacing-xl) + env(safe-area-inset-bottom));

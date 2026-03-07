@@ -4,11 +4,13 @@ const BUCKET_NAME = 'experience-photos'
 
 export async function uploadPhoto(
   blob: Blob,
-  userId: string,
+  userId: string | null,
   localId: string
 ): Promise<string> {
   const extension = blob.type === 'image/png' ? 'png' : 'jpg'
-  const filePath = `${userId}/${localId}.${extension}`
+  // Registered: {userId}/{localId}.jpg  — Anonymous: anonymous/{localId}.jpg
+  const folder = userId ?? 'anonymous'
+  const filePath = `${folder}/${localId}.${extension}`
 
   const { error } = await supabase.storage
     .from(BUCKET_NAME)
@@ -28,20 +30,22 @@ export async function uploadPhoto(
   return urlData.publicUrl
 }
 
-export async function deletePhoto(userId: string, localId: string): Promise<void> {
+export async function deletePhoto(userId: string | null, localId: string): Promise<void> {
   const extensions = ['jpg', 'png']
+  const folder = userId ?? 'anonymous'
 
   for (const ext of extensions) {
-    const filePath = `${userId}/${localId}.${ext}`
+    const filePath = `${folder}/${localId}.${ext}`
     await supabase.storage.from(BUCKET_NAME).remove([filePath])
   }
 }
 
-export async function getPhotoUrl(userId: string, localId: string): Promise<string | null> {
+export async function getPhotoUrl(userId: string | null, localId: string): Promise<string | null> {
   const extensions = ['jpg', 'png']
+  const folder = userId ?? 'anonymous'
 
   for (const ext of extensions) {
-    const filePath = `${userId}/${localId}.${ext}`
+    const filePath = `${folder}/${localId}.${ext}`
     const { data } = supabase.storage.from(BUCKET_NAME).getPublicUrl(filePath)
 
     const response = await fetch(data.publicUrl, { method: 'HEAD' })

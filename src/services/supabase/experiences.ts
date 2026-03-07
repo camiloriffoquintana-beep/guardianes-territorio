@@ -22,6 +22,14 @@ export async function fetchExperiences(
     query = query.in('temporality_type', filters.temporalityTypes)
   }
 
+  if (filters?.recordTypes?.length) {
+    query = query.in('record_type', filters.recordTypes)
+  }
+
+  if (filters?.sessionId) {
+    query = query.eq('session_id', filters.sessionId)
+  }
+
   if (filters?.bounds) {
     query = query
       .gte('latitude', filters.bounds.south)
@@ -101,13 +109,17 @@ export async function fetchUserExperiences(
 function mapDbToExperience(row: Record<string, unknown>): Experience {
   return {
     id: row.id as string,
-    userId: row.user_id as string,
+    userId: (row.user_id as string | null) ?? null,
+    sessionId: row.session_id as string | undefined,
+    apodo: row.apodo as string | undefined,
+    sourceType: row.source_type as 'anonymous' | 'registered' | undefined,
     description: row.description as string,
     category: row.category as Experience['category'],
     emotion: row.emotion as Experience['emotion'],
     captureMode: row.capture_mode as Experience['captureMode'],
     walkId: row.walk_id as string | undefined,
     walkStep: row.walk_step as number | undefined,
+    recordType: row.record_type as Experience['recordType'],
     narrativeObservation: row.narrative_observation as string | undefined,
     narrativeImportance: row.narrative_importance as string | undefined,
     validationStatus: row.validation_status as Experience['validationStatus'],

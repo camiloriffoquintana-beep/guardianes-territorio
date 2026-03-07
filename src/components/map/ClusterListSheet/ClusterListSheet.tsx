@@ -7,7 +7,7 @@ import arrowsClockwiseSvg from '../../../assets/icons/nodes/arrows-clockwise.svg
 import armFlexSvg from '../../../assets/icons/nodes/arm-flex.svg?raw'
 import warningTriangleSvg from '../../../assets/icons/nodes/warning-triangle.svg?raw'
 import heartSvg from '../../../assets/icons/nodes/heart.svg?raw'
-import { useLanguage } from '../../../context/LanguageContext'
+import { useLanguage } from '../../../hooks/useLanguage'
 import styles from './ClusterListSheet.module.css'
 
 interface ClusterListSheetProps {

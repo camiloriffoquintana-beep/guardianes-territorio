@@ -33,8 +33,9 @@ export async function removeSyncItem(id: number): Promise<void> {
 }
 
 export async function incrementRetryCount(id: number, error: string): Promise<void> {
+  const item = await db.syncQueue.get(id)
   await db.syncQueue.update(id, {
-    retryCount: (await db.syncQueue.get(id))?.retryCount ?? 0 + 1,
+    retryCount: (item?.retryCount ?? 0) + 1,
     lastError: error
   })
 }

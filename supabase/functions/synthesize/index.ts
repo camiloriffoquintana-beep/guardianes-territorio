@@ -6,35 +6,30 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const ANTHROPIC_API_URL = 'https://api.anthropic.com/v1/messages'
 
-const SYNTHESIS_PROMPT_ES = `
-Eres un intérprete de experiencias territoriales. Tu tarea es leer los registros de un área geográfica y generar una síntesis que capture la relación entre las personas y ese lugar.
+type SynthesisFormat = 'relato' | 'informe' | 'carta' | 'visual'
 
-Escribe 3-5 oraciones en español sencillo. Usa un tono cálido pero honesto.
+const PROMPTS: Record<SynthesisFormat, Record<'es' | 'en', string>> = {
+  relato: {
+    es: `Eres un cronista de territorios vivos. Lee los registros de este lugar y escribe un relato histórico breve (3-5 párrafos cortos) en el tono de un boletín comunitario o una nota de radio local. Usa primera persona del plural cuando habla la comunidad. Evita lenguaje académico. Usa palabras como: relación, cuidado, memoria, territorio, vida, amenaza, esperanza.`,
+    en: `You are a chronicler of living territories. Read the records from this place and write a brief historical account (3-5 short paragraphs) in the tone of a community newsletter or local radio note. Use first-person plural when speaking as a community. Avoid academic language. Use words like: relationship, care, memory, territory, life, threat, hope.`
+  },
+  informe: {
+    es: `Eres un analista territorial. Lee los registros y genera un informe técnico estructurado con 3-4 secciones breves (máx. 300 palabras total): (1) Descripción del área, (2) Relaciones y prácticas documentadas, (3) Amenazas o cambios detectados, (4) Observaciones para planificación. Tono neutro, orientado a organizaciones o municipios.`,
+    en: `You are a territorial analyst. Read the records and generate a structured technical report with 3-4 brief sections (max. 300 words total): (1) Area description, (2) Documented relationships and practices, (3) Threats or changes detected, (4) Planning observations. Neutral tone, oriented towards organizations or municipalities.`
+  },
+  carta: {
+    es: `Eres un poeta del territorio. Lee los registros y escribe una carta poética dirigida al lugar mismo — al humedal, al cerro, al borde costero — en nombre de quienes lo habitan. 3-5 párrafos. Tono íntimo y honesto. Puede incluir tensión entre cuidado y amenaza. Sin rima forzada.`,
+    en: `You are a poet of the territory. Read the records and write a poetic letter addressed to the place itself — the wetland, the hill, the coastal edge — on behalf of those who inhabit it. 3-5 paragraphs. Intimate and honest tone. May include tension between care and threat. No forced rhyme.`
+  },
+  visual: {
+    es: `Eres un editor de síntesis visuales. Lee los registros y genera exactamente 5 líneas de texto, cada una de máximo 10 palabras, para proyectar en pantalla grande en una asamblea o acto comunitario. Sin puntuación innecesaria. Impacto visual directo. Cada línea es una idea completa.`,
+    en: `You are a visual synthesis editor. Read the records and generate exactly 5 lines of text, each of maximum 10 words, to project on a large screen at an assembly or community event. No unnecessary punctuation. Direct visual impact. Each line is a complete idea.`
+  }
+}
 
-Identifica:
-- Qué tipo de relación tienen las personas con este lugar
-- Si hay prácticas de cuidado o conexión
-- Si hay amenazas o conflictos
-- Si hay memoria histórica del lugar
-
-Evita palabras académicas como: ontología, epistemología, paradigma, ensamblaje, metabolismo.
-Usa palabras como: relación, conexión, cuidado, defensa, memoria, territorio, vida, amenaza, esperanza.
-`
-
-const SYNTHESIS_PROMPT_EN = `
-You are an interpreter of territorial experiences. Your task is to read the records from a geographic area and generate a synthesis that captures the relationship between people and that place.
-
-Write 3-5 sentences in simple English. Use a warm but honest tone.
-
-Identify:
-- What type of relationship people have with this place
-- If there are care practices or connection
-- If there are threats or conflicts
-- If there is historical memory of the place
-
-Avoid academic words like: ontology, epistemology, paradigm, assemblage, metabolism.
-Use words like: relationship, connection, care, defense, memory, territory, life, threat, hope.
-`
+function getPrompt(format: SynthesisFormat, locale: 'es' | 'en'): string {
+  return PROMPTS[format]?.[locale] ?? PROMPTS.relato[locale]
+}
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -60,7 +55,7 @@ serve(async (req: Request) => {
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
-    // Verify authentication (optional - allow anonymous with email)
+    // Verify authentication — synthesis requires a registered user
     const authHeader = req.headers.get('Authorization')
     let userId: string | null = null
 
@@ -70,8 +65,16 @@ serve(async (req: Request) => {
       userId = user?.id ?? null
     }
 
+    // Reject anonymous users early (before parsing body to save compute)
+    if (!userId) {
+      return new Response(
+        JSON.stringify({ error: 'Authentication required for synthesis generation' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
+    }
+
     // Parse request body
-    const { experiences, area, stats, locale = 'es', email } = await req.json()
+    const { experiences, area, stats, locale = 'es', email, format = 'relato' } = await req.json()
 
     if (!experiences || !Array.isArray(experiences) || experiences.length === 0) {
       throw new Error('No experiences provided')
@@ -109,7 +112,7 @@ serve(async (req: Request) => {
       return text
     }).join('\n')
 
-    const systemPrompt = locale === 'es' ? SYNTHESIS_PROMPT_ES : SYNTHESIS_PROMPT_EN
+    const systemPrompt = getPrompt(format as SynthesisFormat, locale as 'es' | 'en')
 
     const userPrompt = `
 Área: Centro en (${area.centerLat?.toFixed(4)}, ${area.centerLng?.toFixed(4)})
@@ -131,7 +134,7 @@ Genera la síntesis:
       },
       body: JSON.stringify({
         model: 'claude-sonnet-4-20250514',
-        max_tokens: 1024,
+        max_tokens: format === 'visual' ? 256 : 1024,
         system: systemPrompt,
         messages: [{
           role: 'user',
@@ -162,7 +165,7 @@ Genera la síntesis:
         experience_count: stats.total,
         categories_summary: stats.byCategory,
         emotions_summary: stats.byEmotion,
-        prompt_used: 'SYNTHESIS_V1',
+        prompt_used: `SYNTHESIS_V1_${(format as string).toUpperCase()}`,
         result_text: resultText,
         model_version: 'claude-sonnet-4-20250514',
         tokens_used: tokensUsed,

@@ -2,18 +2,23 @@ import Dexie, { type Table } from 'dexie'
 import type { ExperienceCategory } from '../../types/category'
 import type { ExperienceEmotion } from '../../types/emotion'
 import type { TemporalityType } from '../../types/temporality'
-import type { CaptureMode, SyncStatus, ValidationStatus } from '../../types/experience'
+import type { CaptureMode, RecordType, SourceType, SyncStatus, ValidationStatus } from '../../types/experience'
 
 export interface LocalExperienceRecord {
   localId: string
   serverId?: string
-  userId: string
+  userId: string | null
+  sessionId?: string
+  apodo?: string
+  sourceType?: SourceType
+  deviceHash?: string
   description: string
   category: ExperienceCategory
   emotion: ExperienceEmotion
   captureMode?: CaptureMode
   walkId?: string
   walkStep?: number
+  recordType?: RecordType
   narrativeObservation?: string
   narrativeImportance?: string
   validationStatus?: ValidationStatus
@@ -102,6 +107,45 @@ class GuardianesDatabase extends Dexie {
       if (!record.captureMode) record.captureMode = 'point'
       if (!record.validationStatus) record.validationStatus = 'new'
     }))
+
+    this.version(3).stores({
+      experiences: 'localId, serverId, userId, category, emotion, temporalityType, captureMode, walkId, recordType, validationStatus, syncStatus, createdAt, [latitude+longitude]',
+      photos: 'localId',
+      syncQueue: '++id, operation, localId, createdAt, retryCount',
+      syntheses: 'id, localId, userId, createdAt',
+      settings: 'key'
+    }).upgrade((tx) => tx.table('experiences').toCollection().modify((record: LocalExperienceRecord) => {
+      // Backfill: existing records are community records by default.
+      if (!record.recordType) record.recordType = 'community'
+    }))
+
+    this.version(4).stores({
+      experiences: 'localId, serverId, userId, category, emotion, temporalityType, captureMode, walkId, recordType, validationStatus, syncStatus, createdAt, [latitude+longitude]',
+      photos: 'localId',
+      syncQueue: '++id, operation, localId, createdAt, retryCount',
+      syntheses: 'id, localId, userId, createdAt',
+      settings: 'key'
+    }).upgrade((tx) => tx.table('experiences').toCollection().modify((record: LocalExperienceRecord) => {
+      // Backfill: set sourceType based on userId, and clear 'demo-user' sentinel value.
+      if (!record.sourceType) {
+        record.sourceType = record.userId === 'demo-user' ? 'anonymous' : 'registered'
+      }
+      if (record.userId === 'demo-user') {
+        record.userId = null
+      }
+    }))
+
+    this.version(5).stores({
+      experiences: 'localId, serverId, userId, sessionId, category, emotion, temporalityType, captureMode, walkId, recordType, validationStatus, syncStatus, createdAt, [latitude+longitude]',
+      photos: 'localId',
+      syncQueue: '++id, operation, localId, createdAt, retryCount',
+      syntheses: 'id, localId, userId, createdAt',
+      settings: 'key'
+    })
+
+    this.on('blocked', () => {
+      console.warn('[Guardianes] Database upgrade blocked by another tab. Please close other tabs.')
+    })
   }
 }
 
@@ -127,7 +171,16 @@ export async function getExperienceWithPhoto(localId: string): Promise<{
 }
 
 export async function getPendingSyncCount(): Promise<number> {
-  return db.syncQueue.count()
+  const MAX_RETRIES = 3
+  const all = await db.syncQueue.toArray()
+  return all.filter(item => item.retryCount < MAX_RETRIES).length
+}
+
+export async function getErroredSyncCount(): Promise<number> {
+  return db.experiences
+    .where('syncStatus')
+    .equals('error')
+    .count()
 }
 
 export async function getExperiencesByBounds(

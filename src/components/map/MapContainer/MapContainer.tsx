@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MapContainer as LeafletMapContainer, Pane, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
 import { db, type LocalExperienceRecord } from '../../../services/offline/db'
@@ -13,15 +13,26 @@ import ExperienceMarker from '../ExperienceMarker'
 import NodeMarker from '../NodeMarker'
 import RelationsLayer from '../RelationsLayer/RelationsLayer'
 import ClusterListSheet from '../ClusterListSheet/ClusterListSheet'
-import { useLanguage } from '../../../context/LanguageContext'
+import { useLanguage } from '../../../hooks/useLanguage'
 import styles from './MapContainer.module.css'
+
+interface MapBounds {
+  north: number
+  south: number
+  east: number
+  west: number
+}
 
 interface MapContainerProps {
   onAddExperience?: () => void
+  initialCenter?: [number, number]
+  onZoomChange?: (zoom: number) => void
+  onBoundsChange?: (bounds: MapBounds) => void
 }
 
 const LAST_VIEW_KEY = 'guardianes-last-map-view'
 const CITY_RADIUS_KM = 30
+const DEFAULT_CENTER: [number, number] = [-36.8270, -73.0503]
 
 const DEV_PRESETS: Array<{ key: DemoPresetKey; label: string }> = [
   { key: 'concepcion', label: 'Concepcion' },
@@ -141,15 +152,37 @@ function LegendGhostIcon() {
   )
 }
 
-function ZoomObserver({ onZoom }: { onZoom: (zoom: number) => void }) {
+function ZoomObserver({
+  onZoom,
+  onBoundsChange
+}: {
+  onZoom: (zoom: number) => void
+  onBoundsChange?: (bounds: MapBounds) => void
+}) {
   const map = useMapEvents({
-    zoomend: () => onZoom(map.getZoom()),
-    moveend: () => onZoom(map.getZoom())
+    zoomend: () => {
+      onZoom(map.getZoom())
+      if (onBoundsChange) {
+        const b = map.getBounds()
+        onBoundsChange({ north: b.getNorth(), south: b.getSouth(), east: b.getEast(), west: b.getWest() })
+      }
+    },
+    moveend: () => {
+      onZoom(map.getZoom())
+      if (onBoundsChange) {
+        const b = map.getBounds()
+        onBoundsChange({ north: b.getNorth(), south: b.getSouth(), east: b.getEast(), west: b.getWest() })
+      }
+    }
   })
 
   useEffect(() => {
     onZoom(map.getZoom())
-  }, [map, onZoom])
+    if (onBoundsChange) {
+      const b = map.getBounds()
+      onBoundsChange({ north: b.getNorth(), south: b.getSouth(), east: b.getEast(), west: b.getWest() })
+    }
+  }, [map, onZoom, onBoundsChange])
 
   return null
 }
@@ -283,16 +316,18 @@ function ClusteredMarkers({
   onClusterClick?: (cluster: ClusterBucket) => void
 }) {
   const map = useMap()
-  const [bounds, setBounds] = useState<L.LatLngBounds | null>(() => map.getBounds())
+  const [viewportVersion, setViewportVersion] = useState(0)
 
   useMapEvents({
-    zoomend: () => setBounds(map.getBounds()),
-    moveend: () => setBounds(map.getBounds())
+    zoomend: () => setViewportVersion((prev) => prev + 1),
+    moveend: () => setViewportVersion((prev) => prev + 1)
   })
 
-  useEffect(() => {
-    setBounds(map.getBounds())
-  }, [map, zoom])
+  const bounds = useMemo(() => {
+    void zoom
+    void viewportVersion
+    return map.getBounds()
+  }, [map, viewportVersion, zoom])
 
   const clusters = useMemo(() => buildClusters(experiences, map, zoom, bounds), [experiences, map, zoom, bounds])
 
@@ -350,7 +385,7 @@ function focusPreset(map: L.Map | null, preset: DemoPresetKey) {
   map.fitBounds(boundsFromPoints(points), { padding: [40, 40], maxZoom: 12, animate: false })
 }
 
-export default function MapContainer({ onAddExperience }: MapContainerProps) {
+export default function MapContainer({ onAddExperience, initialCenter, onZoomChange, onBoundsChange }: MapContainerProps) {
   const { language, toggleLanguage } = useLanguage()
   const [experiences, setExperiences] = useState<LocalExperienceRecord[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -397,6 +432,7 @@ export default function MapContainer({ onAddExperience }: MapContainerProps) {
         memorySingular: 'memoria',
         memoryPlural: 'memorias',
         filteredFrom: 'de',
+        activeNow: (count: number) => `${count} registros en los últimos 30 días`,
         validationFilterTitle: 'Validación',
         validationAll: 'Todos',
         validationNew: 'Nuevos',
@@ -431,6 +467,7 @@ export default function MapContainer({ onAddExperience }: MapContainerProps) {
         memorySingular: 'memory',
         memoryPlural: 'memories',
         filteredFrom: 'of',
+        activeNow: (count: number) => `${count} records in the last 30 days`,
         validationFilterTitle: 'Validation',
         validationAll: 'All',
         validationNew: 'New',
@@ -454,7 +491,7 @@ export default function MapContainer({ onAddExperience }: MapContainerProps) {
       }
   }, [language])
 
-  const defaultCenter: [number, number] = [-36.8270, -73.0503]
+  const defaultCenter = DEFAULT_CENTER
   const vectorRenderer = useMemo(() => L.svg({ padding: 0.5 }), [])
   const validationOptions: Array<{ id: ValidationFilter; label: string }> = useMemo(() => ([
     { id: 'all', label: labels.validationAll },
@@ -467,7 +504,7 @@ export default function MapContainer({ onAddExperience }: MapContainerProps) {
     { id: 'all', label: labels.categoryFilterAll },
     ...Object.values(CATEGORIES).map((category) => ({
       id: category.id,
-      label: language === 'es' ? category.label : category.labelEn
+      label: language === 'es' ? category.colloquialLabel : category.colloquialLabelEn
     }))
   ]), [labels.categoryFilterAll, language])
 
@@ -532,6 +569,11 @@ export default function MapContainer({ onAddExperience }: MapContainerProps) {
     }
   }, [filteredExperiences, language])
 
+  const recentActivityCount = useMemo(() => {
+    const threshold = Date.now() - (30 * 24 * 60 * 60 * 1000)
+    return filteredExperiences.filter((experience) => new Date(experience.createdAt).getTime() >= threshold).length
+  }, [filteredExperiences])
+
   const buildSummaryHtml = useCallback((printMode: boolean) => {
     const summaryRows = [
       `${labels.monthlyThreats}: ${monthlySummary.threats}`,
@@ -549,8 +591,8 @@ export default function MapContainer({ onAddExperience }: MapContainerProps) {
       .slice(0, 8)
       .map((item) => {
         const categoryLabel = language === 'es'
-          ? CATEGORIES[item.category].label
-          : CATEGORIES[item.category].labelEn
+          ? CATEGORIES[item.category].colloquialLabel
+          : CATEGORIES[item.category].colloquialLabelEn
         const status = item.validationStatus ?? 'new'
         const validationLabel = status === 'validated'
           ? labels.validationValidated
@@ -701,6 +743,10 @@ export default function MapContainer({ onAddExperience }: MapContainerProps) {
         map.fitBounds(boundsFromPoints(experiences), { padding: [40, 40], maxZoom: 12, animate: false })
         return
       }
+      if (initialCenter) {
+        map.setView(initialCenter, 14, { animate: false })
+        return
+      }
       map.setView(defaultCenter, 12, { animate: false })
     }
 
@@ -749,7 +795,7 @@ export default function MapContainer({ onAddExperience }: MapContainerProps) {
       },
       { enableHighAccuracy: false, timeout: 3000, maximumAge: 60000 }
     )
-  }, [activePreset, defaultCenter, experiences, isLoading])
+  }, [activePreset, defaultCenter, experiences, initialCenter, isLoading])
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -809,7 +855,13 @@ export default function MapContainer({ onAddExperience }: MapContainerProps) {
           opacity={0.6}
         />
 
-        <ZoomObserver onZoom={setZoomLevel} />
+        <ZoomObserver
+          onZoom={(zoom) => {
+            setZoomLevel(zoom)
+            onZoomChange?.(zoom)
+          }}
+          onBoundsChange={onBoundsChange}
+        />
         <InteractionObserver onInteract={() => {
           lastInteractionRef.current = Date.now()
           setPulsingNodeId(null)
@@ -868,13 +920,18 @@ export default function MapContainer({ onAddExperience }: MapContainerProps) {
 
       <div className={styles.topRightControls}>
         {experiences.length > 0 && (
-          <div className={styles.counter}>
-            <span className={styles.counterNumber}>{filteredExperiences.length}</span>
-            <span className={styles.counterLabel}>
-              {filteredExperiences.length === 1 ? labels.memorySingular : labels.memoryPlural}
-              {filteredExperiences.length !== experiences.length && ` ${labels.filteredFrom} ${experiences.length}`}
-            </span>
-          </div>
+          <>
+            <div className={styles.counter}>
+              <span className={styles.counterNumber}>{filteredExperiences.length}</span>
+              <span className={styles.counterLabel}>
+                {filteredExperiences.length === 1 ? labels.memorySingular : labels.memoryPlural}
+                {filteredExperiences.length !== experiences.length && ` ${labels.filteredFrom} ${experiences.length}`}
+              </span>
+            </div>
+            <div className={styles.activityChip}>
+              {labels.activeNow(recentActivityCount)}
+            </div>
+          </>
         )}
 
         <button
@@ -886,7 +943,7 @@ export default function MapContainer({ onAddExperience }: MapContainerProps) {
           {isInsightsOpen ? labels.insightsClose : labels.insightsOpen}
         </button>
 
-        <div className={styles.desktopOnly}>
+        <div className={isInsightsOpen ? styles.desktopOnlyOpen : styles.desktopOnly}>
           <div className={styles.validationFilterCard}>
             <span className={styles.validationFilterTitle}>{labels.validationFilterTitle}</span>
             <div className={styles.validationFilterButtons}>
@@ -904,7 +961,7 @@ export default function MapContainer({ onAddExperience }: MapContainerProps) {
           </div>
         </div>
 
-        <div className={styles.desktopOnly}>
+        <div className={isInsightsOpen ? styles.desktopOnlyOpen : styles.desktopOnly}>
           <div className={styles.filterSelectCard}>
             <span className={styles.validationFilterTitle}>{labels.categoryFilterTitle}</span>
             <select
@@ -921,7 +978,7 @@ export default function MapContainer({ onAddExperience }: MapContainerProps) {
           </div>
         </div>
 
-        <div className={styles.desktopOnly}>
+        <div className={isInsightsOpen ? styles.desktopOnlyOpen : styles.desktopOnly}>
           <div className={styles.filterSelectCard}>
             <span className={styles.validationFilterTitle}>{labels.temporalityFilterTitle}</span>
             <select
@@ -938,7 +995,7 @@ export default function MapContainer({ onAddExperience }: MapContainerProps) {
           </div>
         </div>
 
-        <div className={styles.desktopOnly}>
+        <div className={isInsightsOpen ? styles.desktopOnlyOpen : styles.desktopOnly}>
           <div className={styles.monthlySummaryCard}>
             <div className={styles.monthlySummaryHeader}>
               <span>{labels.monthlySummaryTitle}</span>
@@ -967,7 +1024,7 @@ export default function MapContainer({ onAddExperience }: MapContainerProps) {
 
         <button
           type="button"
-          className={`${styles.relationsToggle} ${styles.desktopOnly} ${relationsEnabled ? styles.relationsToggleActive : ''}`}
+          className={`${styles.relationsToggle} ${isInsightsOpen ? styles.desktopOnlyOpen : styles.desktopOnly} ${relationsEnabled ? styles.relationsToggleActive : ''}`}
           onClick={() => setRelationsEnabled((prev) => !prev)}
         >
           {relationsEnabled ? labels.relationsOn : labels.relationsOff}
@@ -981,7 +1038,7 @@ export default function MapContainer({ onAddExperience }: MapContainerProps) {
           {language === 'es' ? 'ES' : 'EN'}
         </button>
         {import.meta.env.DEV && (
-          <div className={`${styles.devPresetSwitcher} ${styles.desktopOnly}`}>
+          <div className={`${styles.devPresetSwitcher} ${isInsightsOpen ? styles.desktopOnlyOpen : styles.desktopOnly}`}>
             <span className={styles.devPresetLabel}>{labels.presetLabel}</span>
             <div className={styles.devPresetButtons}>
               {DEV_PRESETS.map((preset) => (

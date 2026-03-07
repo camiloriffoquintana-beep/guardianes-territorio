@@ -59,6 +59,11 @@
   font-size: var(--font-size-sm);
 }
 
+.inlineLink {
+  display: inline-flex;
+  margin-bottom: var(--spacing-md);
+}
+
 .syncStatus {
   margin-bottom: var(--spacing-md);
 }
@@ -144,4 +149,63 @@
 
 .benefits li {
   margin-bottom: var(--spacing-xs);
+}
+
+.exportButtons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.25rem;
+}
+
+.sessionJoinRow {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.sessionInput {
+  flex: 1;
+  min-width: 140px;
+}
+
+.sessionCard {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  background: rgba(92, 122, 74, 0.08);
+  align-items: flex-start;
+}
+
+.sessionCard p {
+  margin: 4px 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.exportBtn {
+  flex: 1;
+  min-width: 80px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 0.6rem;
+  padding: 0.55rem 0.6rem;
+  font-size: 0.8rem;
+  color: var(--color-text, #e0e0e0);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+  text-align: center;
+}
+
+.exportBtn:hover {
+  background: rgba(76, 175, 125, 0.12);
+  border-color: var(--color-primary, #4caf7d);
+}
+
+@media (max-width: 640px) {
+  .sessionCard {
+    flex-direction: column;
+  }
 }

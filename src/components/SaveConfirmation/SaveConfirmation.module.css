@@ -1,0 +1,100 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.25s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-lg);
+  position: relative;
+}
+
+.dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  position: relative;
+  z-index: 2;
+  animation: pop 0.4s ease 0.1s both;
+}
+
+@keyframes pop {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.ripple,
+.ripple2 {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--color-accent);
+  animation: ripple 1.8s ease-out infinite;
+}
+
+.ripple2 {
+  animation-delay: 0.6s;
+}
+
+@keyframes ripple {
+  0% {
+    width: 20px;
+    height: 20px;
+    opacity: 0.8;
+  }
+  100% {
+    width: 180px;
+    height: 180px;
+    opacity: 0;
+  }
+}
+
+.message {
+  font-size: var(--font-size-md);
+  color: var(--color-text-primary);
+  text-align: center;
+  margin: 0;
+  padding: 0 var(--spacing-xl);
+  line-height: 1.5;
+  animation: slideUp 0.4s ease 0.35s both;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot,
+  .ripple,
+  .ripple2,
+  .message,
+  .overlay {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .ripple,
+  .ripple2 {
+    display: none;
+  }
+}

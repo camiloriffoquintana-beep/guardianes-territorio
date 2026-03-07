@@ -1,14 +1,39 @@
-﻿import { Link, useNavigate } from 'react-router-dom'
-import { useOnline } from '../../context/OnlineContext'
-import { useLanguage } from '../../context/LanguageContext'
-import MapContainer from '../../components/map/MapContainer'
+import { Suspense, lazy, useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useOnline } from '../../hooks/useOnline'
+import { useLanguage } from '../../hooks/useLanguage'
 import '../../assets/styles/map.css'
 import styles from './MapPage.module.css'
+
+const MapContainer = lazy(() => import('../../components/map/MapContainer'))
+const SynthesisPanel = lazy(() => import('../../components/SynthesisPanel/SynthesisPanel'))
+
+interface MapBounds {
+  north: number
+  south: number
+  east: number
+  west: number
+}
 
 export default function MapPage() {
   const { isOnline } = useOnline()
   const { language } = useLanguage()
   const navigate = useNavigate()
+  const [showSynthesis, setShowSynthesis] = useState(false)
+  const [userPosition, setUserPosition] = useState<[number, number] | null>(null)
+  const [mapZoom, setMapZoom] = useState<number>(13)
+  const [mapBounds, setMapBounds] = useState<MapBounds | null>(null)
+
+  useEffect(() => {
+    // Center on GPS only if no saved view yet
+    const saved = localStorage.getItem('guardianes-last-map-view')
+    if (saved) return
+    navigator.geolocation?.getCurrentPosition(
+      (pos) => setUserPosition([pos.coords.latitude, pos.coords.longitude]),
+      () => { /* fallback silently to default center */ },
+      { timeout: 5000, maximumAge: 30000, enableHighAccuracy: false }
+    )
+  }, [])
 
   const handleAddExperience = () => {
     navigate('/new-experience')
@@ -25,7 +50,14 @@ export default function MapPage() {
       )}
 
       <div className={styles.mapWrapper}>
-        <MapContainer onAddExperience={handleAddExperience} />
+        <Suspense fallback={null}>
+          <MapContainer
+            onAddExperience={handleAddExperience}
+            initialCenter={userPosition ?? undefined}
+            onZoomChange={setMapZoom}
+            onBoundsChange={setMapBounds}
+          />
+        </Suspense>
 
         <Link to="/new-experience" className={styles.fab}>
           <svg
@@ -42,6 +74,14 @@ export default function MapPage() {
             />
           </svg>
         </Link>
+
+        <button
+          className={styles.synthesisButton}
+          onClick={() => setShowSynthesis(true)}
+          title={language === 'es' ? 'Síntesis del área' : 'Area synthesis'}
+        >
+          ✦
+        </button>
 
         <Link to="/" className={styles.backButton}>
           <svg
@@ -60,6 +100,16 @@ export default function MapPage() {
           </svg>
         </Link>
       </div>
+
+      {showSynthesis && (
+        <Suspense fallback={null}>
+          <SynthesisPanel
+            onClose={() => setShowSynthesis(false)}
+            currentZoom={mapZoom}
+            bounds={mapBounds}
+          />
+        </Suspense>
+      )}
     </div>
   )
 }

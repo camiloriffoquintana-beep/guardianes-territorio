@@ -142,5 +142,40 @@ export default defineConfig(() => ({
     alias: {
       '@': '/src'
     }
+  },
+
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const normalized = id.replace(/\\/g, '/')
+          if (normalized.includes('/node_modules/')) {
+            const isReactCore =
+              normalized.includes('/node_modules/react/') ||
+              normalized.includes('/node_modules/react-dom/') ||
+              normalized.includes('/node_modules/react-router/') ||
+              normalized.includes('/node_modules/react-router-dom/') ||
+              normalized.includes('/node_modules/scheduler/')
+
+            if (isReactCore) {
+              return 'vendor-react'
+            }
+            if (
+              normalized.includes('/node_modules/leaflet/') ||
+              normalized.includes('/node_modules/react-leaflet/')
+            ) {
+              return 'vendor-map'
+            }
+            if (normalized.includes('/node_modules/@supabase/')) {
+              return 'vendor-supabase'
+            }
+            if (normalized.includes('/node_modules/dexie/')) {
+              return 'vendor-offline'
+            }
+          }
+          return undefined
+        }
+      }
+    }
   }
 }))

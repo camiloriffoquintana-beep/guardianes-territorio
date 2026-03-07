@@ -9,6 +9,9 @@ dev-dist/
 tmp_*
 BRIEF_CODEX.md
 CONTEXTO_APP.md
+.claude/
+docs/
 docs/ref/
+supabase/.temp/
 .pytest_cache/
 __pycache__/

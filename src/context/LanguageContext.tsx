@@ -1,14 +1,9 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-
-export type Language = 'es' | 'en'
-
-interface LanguageContextValue {
-  language: Language
-  setLanguage: (language: Language) => void
-  toggleLanguage: () => void
-}
-
-const LanguageContext = createContext<LanguageContextValue | undefined>(undefined)
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import {
+  LanguageContext,
+  type Language,
+  type LanguageContextValue
+} from './language-context'
 
 const STORAGE_KEY = 'guardianes-language'
 
@@ -30,7 +25,7 @@ function detectLanguage(): Language {
   return region && spanishRegions.has(region) ? 'es' : 'en'
 }
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
+export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>(() => detectLanguage())
 
   useEffect(() => {
@@ -48,12 +43,4 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       {children}
     </LanguageContext.Provider>
   )
-}
-
-export function useLanguage() {
-  const context = useContext(LanguageContext)
-  if (!context) {
-    throw new Error('useLanguage must be used within LanguageProvider')
-  }
-  return context
 }

@@ -4,16 +4,22 @@ import type { TemporalityType } from './temporality'
 
 export type CaptureMode = 'point' | 'walk'
 export type ValidationStatus = 'new' | 'reviewed' | 'validated'
+export type RecordType = 'community' | 'researcher'
+export type SourceType = 'anonymous' | 'registered'
 
 export interface Experience {
   id: string
-  userId: string
+  userId: string | null
+  sessionId?: string
+  apodo?: string
+  sourceType?: SourceType
   description: string
   category: ExperienceCategory
   emotion: ExperienceEmotion
   captureMode?: CaptureMode
   walkId?: string
   walkStep?: number
+  recordType?: RecordType
   narrativeObservation?: string
   narrativeImportance?: string
   validationStatus?: ValidationStatus
@@ -46,9 +52,11 @@ export interface ExperienceInput {
   description: string
   category: ExperienceCategory
   emotion: ExperienceEmotion
+  sessionId?: string
   captureMode?: CaptureMode
   walkId?: string
   walkStep?: number
+  recordType?: RecordType
   narrativeObservation?: string
   narrativeImportance?: string
   validationStatus?: ValidationStatus
@@ -62,12 +70,16 @@ export interface ExperienceInput {
   locationName?: string
   photo?: File | Blob
   isPublic?: boolean
+  apodo?: string
+  sourceType?: SourceType
 }
 
 export interface ExperienceFilters {
   categories?: ExperienceCategory[]
   emotions?: ExperienceEmotion[]
+  recordTypes?: RecordType[]
   temporalityTypes?: TemporalityType[]
+  sessionId?: string
   dateRange?: {
     start: Date
     end: Date

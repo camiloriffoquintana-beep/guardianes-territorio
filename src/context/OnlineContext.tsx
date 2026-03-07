@@ -1,7 +1,6 @@
-import { createContext, useContext, type ReactNode } from 'react'
-import { useOnlineStatus, type OnlineStatus } from '../hooks/useOnlineStatus'
-
-const OnlineContext = createContext<OnlineStatus | undefined>(undefined)
+import type { ReactNode } from 'react'
+import { useOnlineStatus } from '../hooks/useOnlineStatus'
+import { OnlineContext } from './online-context'
 
 export function OnlineProvider({ children }: { children: ReactNode }) {
   const onlineStatus = useOnlineStatus()
@@ -11,12 +10,4 @@ export function OnlineProvider({ children }: { children: ReactNode }) {
       {children}
     </OnlineContext.Provider>
   )
-}
-
-export function useOnline(): OnlineStatus {
-  const context = useContext(OnlineContext)
-  if (context === undefined) {
-    throw new Error('useOnline must be used within an OnlineProvider')
-  }
-  return context
 }

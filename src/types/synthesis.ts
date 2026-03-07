@@ -41,6 +41,8 @@ export interface Synthesis {
   createdAt: string
 }
 
+export type SynthesisFormat = 'relato' | 'informe' | 'carta' | 'visual'
+
 export interface SynthesisRequest {
   experiences: Array<{
     id: string
@@ -58,6 +60,7 @@ export interface SynthesisRequest {
     byEmotion: EmotionsSummary
   }
   locale: 'es' | 'en'
+  format?: SynthesisFormat
 }
 
 export interface SynthesisResponse {

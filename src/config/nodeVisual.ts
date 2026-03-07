@@ -48,8 +48,8 @@
   iconScale: 1.2,
   iconOpacity: 1,
   iconBaseSize: 24,
-  ghostOpacityMultiplier: 0.7,
-  ghostSaturation: 0.3,
+  ghostOpacityMultiplier: 0.85,
+  ghostSaturation: 0.55,
   cluster: {
     scaleByZoom: {
       high: 1,

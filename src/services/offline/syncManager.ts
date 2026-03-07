@@ -1,7 +1,9 @@
 import { db } from './db'
-import { getAllPendingItems, removeSyncItem, incrementRetryCount } from './syncQueue'
+import { addToSyncQueue, getAllPendingItems, removeSyncItem, incrementRetryCount } from './syncQueue'
 import { supabase } from '../supabase/client'
 import { uploadPhoto } from '../supabase/storage'
+import { notifySyncError, notifySyncSuccess } from '../../store/notificationActions'
+import type { LocalExperienceRecord } from './db'
 
 const MAX_RETRIES = 3
 const SYNC_BATCH_SIZE = 5
@@ -13,6 +15,63 @@ export interface SyncResult {
 }
 
 let isSyncing = false
+
+function buildExperiencePayload(
+  experience: LocalExperienceRecord,
+  localId: string,
+  photoUrl?: string
+) {
+  const isAnonymous = !experience.userId
+
+  return {
+    user_id: experience.userId ?? null,
+    session_id: experience.sessionId ?? null,
+    apodo: experience.apodo ?? null,
+    source_type: experience.sourceType ?? (isAnonymous ? 'anonymous' : 'registered'),
+    device_hash: experience.deviceHash ?? null,
+    description: experience.description,
+    category: experience.category,
+    emotion: experience.emotion,
+    capture_mode: experience.captureMode ?? 'point',
+    walk_id: experience.walkId ?? null,
+    walk_step: experience.walkStep ?? null,
+    record_type: experience.recordType ?? 'community',
+    narrative_observation: experience.narrativeObservation ?? null,
+    narrative_importance: experience.narrativeImportance ?? null,
+    validation_status: experience.validationStatus ?? 'new',
+    validation_note: experience.validationNote ?? null,
+    temporality_type: experience.temporalityType,
+    temporality_date: experience.temporalityDate ?? null,
+    temporality_epoch: experience.temporalityEpoch ?? null,
+    comparison_text: experience.comparisonText ?? null,
+    latitude: experience.latitude,
+    longitude: experience.longitude,
+    location_name: experience.locationName ?? null,
+    photo_url: photoUrl ?? experience.photoUrl ?? null,
+    local_id: localId,
+    is_public: experience.isPublic
+  }
+}
+
+async function resolvePhotoUrl(experience: LocalExperienceRecord, localId: string): Promise<string | undefined> {
+  const photo = await db.photos.get(localId)
+  if (!photo?.blob) {
+    return experience.photoUrl
+  }
+
+  if (photo.uploadedUrl) {
+    return photo.uploadedUrl
+  }
+
+  const photoUrl = await uploadPhoto(
+    photo.blob,
+    experience.userId,
+    localId
+  )
+
+  await db.photos.update(localId, { uploadedUrl: photoUrl })
+  return photoUrl
+}
 
 export async function processSyncQueue(): Promise<SyncResult> {
   if (isSyncing) {
@@ -28,6 +87,14 @@ export async function processSyncQueue(): Promise<SyncResult> {
 
     for (const item of batch) {
       if (item.retryCount >= MAX_RETRIES) {
+        // Mark as permanently failed and remove from queue so it stops blocking sync
+        await db.experiences.update(item.localId, {
+          syncStatus: 'error',
+          syncError: item.lastError ?? 'Max retries exceeded'
+        })
+        if (item.id) await removeSyncItem(item.id)
+        notifySyncError(item.localId)
+        result.failed++
         continue
       }
 
@@ -37,7 +104,7 @@ export async function processSyncQueue(): Promise<SyncResult> {
             await syncCreateExperience(item.localId)
             break
           case 'UPDATE':
-            await syncUpdateExperience(item.localId, item.data)
+            await syncUpdateExperience(item.localId)
             break
           case 'DELETE':
             await syncDeleteExperience(item.localId)
@@ -55,7 +122,12 @@ export async function processSyncQueue(): Promise<SyncResult> {
         }
         result.failed++
         result.errors.push({ localId: item.localId, error: errorMessage })
+        notifySyncError(item.localId)
       }
+    }
+
+    if (result.success > 0) {
+      notifySyncSuccess(result.success)
     }
   } finally {
     isSyncing = false
@@ -70,31 +142,12 @@ async function syncCreateExperience(localId: string): Promise<void> {
     throw new Error('Experience not found')
   }
 
-  const photo = await db.photos.get(localId)
-  let photoUrl: string | undefined
-
-  if (photo?.blob) {
-    photoUrl = await uploadPhoto(photo.blob, experience.userId, localId)
-    await db.photos.update(localId, { uploadedUrl: photoUrl })
-  }
+  const photoUrl = await resolvePhotoUrl(experience, localId)
 
   const { data, error } = await supabase
     .from('experiences')
     .insert({
-      user_id: experience.userId,
-      description: experience.description,
-      category: experience.category,
-      emotion: experience.emotion,
-      temporality_type: experience.temporalityType,
-      temporality_date: experience.temporalityDate,
-      temporality_epoch: experience.temporalityEpoch,
-      comparison_text: experience.comparisonText,
-      latitude: experience.latitude,
-      longitude: experience.longitude,
-      location_name: experience.locationName,
-      photo_url: photoUrl,
-      local_id: localId,
-      is_public: experience.isPublic,
+      ...buildExperiencePayload(experience, localId, photoUrl),
       created_at: experience.createdAt
     })
     .select('id')
@@ -113,20 +166,19 @@ async function syncCreateExperience(localId: string): Promise<void> {
 }
 
 async function syncUpdateExperience(
-  localId: string,
-  updates: Record<string, unknown>
+  localId: string
 ): Promise<void> {
   const experience = await db.experiences.get(localId)
   if (!experience?.serverId) {
     throw new Error('Experience not synced yet')
   }
 
+  const photoUrl = await resolvePhotoUrl(experience, localId)
+
   const { error } = await supabase
     .from('experiences')
     .update({
-      description: updates.description as string,
-      category: updates.category as string,
-      emotion: updates.emotion as string,
+      ...buildExperiencePayload(experience, localId, photoUrl),
       updated_at: new Date().toISOString()
     })
     .eq('id', experience.serverId)
@@ -136,6 +188,7 @@ async function syncUpdateExperience(
   }
 
   await db.experiences.update(localId, {
+    photoUrl,
     syncStatus: 'synced',
     syncError: undefined
   })
@@ -164,6 +217,32 @@ async function syncDeleteExperience(localId: string): Promise<void> {
 
 export function isSyncInProgress(): boolean {
   return isSyncing
+}
+
+export async function retryErroredSyncItems(): Promise<number> {
+  const erroredItems = await db.experiences
+    .where('syncStatus')
+    .equals('error')
+    .toArray()
+
+  for (const experience of erroredItems) {
+    const operation = experience.deletedAt
+      ? 'DELETE'
+      : experience.serverId
+        ? 'UPDATE'
+        : 'CREATE'
+
+    await db.experiences.update(experience.localId, {
+      syncStatus: 'pending',
+      syncError: undefined
+    })
+
+    await addToSyncQueue(operation, 'experiences', experience.localId, {
+      retryFromError: true
+    })
+  }
+
+  return erroredItems.length
 }
 
 export async function forceSyncAll(): Promise<SyncResult> {
